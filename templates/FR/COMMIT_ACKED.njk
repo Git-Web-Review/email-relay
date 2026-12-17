@@ -1,3 +1,2 @@
-[{{ app }}] Commit {% if payload.acked %}acke{% else %}desacke{% endif %}: {{ title }}
-{% if payload.commitHash %}{{ payload.commitHash | truncate(12, true, "") }} {{ payload.commitTitle }}{% endif %}
-{% if actor %}Par: {{ actor }}{% endif %}
+[{{ app }}] Commit {% if payload.acked %}acké{% else %}désacké{% endif %} : {{ title }}
+{% if actor %}{{ actor }} a {% if payload.acked %}acké{% else %}retiré son ack d’{% endif %}un commit.{% else %}Un commit a été {% if payload.acked %}acké{% else %}désacké{% endif %}.{% endif %}

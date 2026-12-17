@@ -1,6 +1,12 @@
 import Redis from "ioredis";
 import nodemailer from "nodemailer";
+import fs from "node:fs";
+import { LOGO_CID, renderEmail } from "./email-layout.js";
 import { renderEmailNotification } from "./notification-template.js";
+
+// Sent inline with every email: the default logo of the web app, so nothing
+// is fetched from the network to display the header.
+const logo = fs.readFileSync(new URL("../assets/logo.png", import.meta.url));
 
 const redisUrl = process.env.REDIS_URL ?? "redis://localhost:6379";
 const redisChannel = process.env.REDIS_CHANNEL ?? "notifications:email";
@@ -61,74 +67,12 @@ function parseEvent(message) {
   }
 }
 
-const footerLabels = {
-  FR: {
-    project: "Projet",
-    branch: "Branche",
-    commit: "Commit",
-    openReview: "Ouvrir la review",
-    openGitweb: "Ouvrir git-web",
-  },
-  EN: {
-    project: "Project",
-    branch: "Branch",
-    commit: "Commit",
-    openReview: "Open review",
-    openGitweb: "Open git-web",
-  },
-};
-
 async function formatEvent(event) {
-  const { subject, heading, lines, view } = await renderEmailNotification(
-    event,
-    { frontendUrl },
-  );
-  const labels = footerLabels[view.locale] ?? footerLabels.FR;
-
-  const allLines = [...lines];
-  for (const [name, value] of [
-    [labels.project, view.sourceProject],
-    [labels.branch, view.sourceBranch],
-    [labels.commit, view.sourceCommit],
-  ]) {
-    if (value) {
-      allLines.push(`${name}: ${value}`);
-    }
-  }
-  if (view.url) {
-    allLines.push(`${labels.openReview}: ${view.url}`);
-  }
-  if (view.showGitwebUrl) {
-    allLines.push(`${labels.openGitweb}: ${view.gitwebUrl}`);
-  }
-
+  const rendered = await renderEmailNotification(event, { frontendUrl });
   return {
-    subject,
-    text: `${heading}\n\n${allLines.join("\n")}`,
-    html: renderHtml(heading, allLines),
+    subject: rendered.subject,
+    ...renderEmail(rendered, { frontendUrl, logo: true }),
   };
-}
-
-function renderHtml(heading, lines) {
-  const items = lines
-    .map((line) => `<li>${linkifyHtml(escapeHtml(line))}</li>`)
-    .join("");
-  return `<!doctype html><html><body><h2>${escapeHtml(heading)}</h2><ul>${items}</ul></body></html>`;
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function linkifyHtml(value) {
-  return value.replace(
-    /(https?:\/\/[^\s<]+)/g,
-    '<a href="$1" target="_blank" rel="noreferrer">$1</a>',
-  );
 }
 
 async function sendEmail(event) {
@@ -153,6 +97,9 @@ async function sendEmail(event) {
     subject: formatted.subject,
     text: formatted.text,
     html: formatted.html,
+    attachments: [
+      { filename: "logo.png", content: logo, cid: LOGO_CID, contentDisposition: "inline" },
+    ],
   });
   console.log(`email sent to ${recipient}: ${formatted.subject}`);
 }

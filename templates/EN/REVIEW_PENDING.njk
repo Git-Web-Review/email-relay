@@ -1,2 +1,2 @@
 [{{ app }}] Review requested: {{ title }}
-{% if ownerEmail %}Opened by: {{ ownerEmail }}{% endif %}
+{% if owner %}{{ owner }} asks you to review this.{% else %}You are a reviewer of this review.{% endif %}

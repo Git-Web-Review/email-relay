@@ -1,4 +1,2 @@
 [{{ app }}] {% if payload.isReply %}Reply{% else %}Comment{% endif %} received: {{ title }}
-{% if filePath %}{{ filePath }}{% if lineNumber %}:{{ lineNumber }}{% endif %}{% endif %}
-{% if commentExcerpt %}{{ commentExcerpt }}{% endif %}
-{% if actor %}By: {{ actor }}{% endif %}
+{% if actor %}{{ actor }} {% if payload.isReply %}replied in a thread{% else %}opened a comment{% endif %}.{% else %}{% if payload.isReply %}New reply in a thread{% else %}New comment{% endif %}.{% endif %}

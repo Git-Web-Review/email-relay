@@ -1,3 +1,2 @@
 [{{ app }}] Review status changed: {{ title }}
-{{ previousStatusLabel }} -> {{ nextStatusLabel }}
-{% if actor %}Updated by: {{ actor }}{% endif %}
+{% if actor %}{{ actor }} changed the status of the review.{% else %}The status of the review changed.{% endif %}

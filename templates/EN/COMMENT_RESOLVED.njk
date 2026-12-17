@@ -1,2 +1,2 @@
 [{{ app }}] Comment {% if payload.done %}resolved{% else %}reopened{% endif %}: {{ title }}
-{% if actor %}{% if payload.done %}Resolved{% else %}Reopened{% endif %} by: {{ actor }}{% endif %}
+{% if actor %}{{ actor }} {% if payload.done %}resolved{% else %}reopened{% endif %} comment{% if payload.commentNumber %} #{{ payload.commentNumber }}{% endif %}.{% else %}Comment{% if payload.commentNumber %} #{{ payload.commentNumber }}{% endif %} {% if payload.done %}resolved{% else %}reopened{% endif %}.{% endif %}

@@ -1,4 +1,2 @@
-[{{ app }}] {% if payload.isReply %}Reponse{% else %}Commentaire{% endif %} recu: {{ title }}
-{% if filePath %}{{ filePath }}{% if lineNumber %}:{{ lineNumber }}{% endif %}{% endif %}
-{% if commentExcerpt %}{{ commentExcerpt }}{% endif %}
-{% if actor %}Par: {{ actor }}{% endif %}
+[{{ app }}] {% if payload.isReply %}Réponse{% else %}Commentaire{% endif %} reçu : {{ title }}
+{% if actor %}{{ actor }} a {% if payload.isReply %}répondu dans un fil{% else %}ouvert un commentaire{% endif %}.{% else %}{% if payload.isReply %}Nouvelle réponse dans un fil.{% else %}Nouveau commentaire.{% endif %}{% endif %}

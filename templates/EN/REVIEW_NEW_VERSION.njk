@@ -1,3 +1,2 @@
 [{{ app }}] New review version{% if payload.version %} v{{ payload.version }}{% endif %}: {{ title }}
-{% if versionCounts %}{{ versionCounts }}{% endif %}
-{% if actor %}Synchronized by: {{ actor }}{% endif %}
+{% if actor %}{{ actor }} synchronized a new version.{% else %}A new version was synchronized.{% endif %}

@@ -1,2 +1,2 @@
-[{{ app }}] Commentaire {% if payload.done %}resolu{% else %}rouvert{% endif %}: {{ title }}
-{% if actor %}{% if payload.done %}Resolu{% else %}Rouvert{% endif %} par: {{ actor }}{% endif %}
+[{{ app }}] Commentaire {% if payload.done %}résolu{% else %}rouvert{% endif %} : {{ title }}
+{% if actor %}{{ actor }} a {% if payload.done %}résolu{% else %}rouvert{% endif %} le commentaire{% if payload.commentNumber %} #{{ payload.commentNumber }}{% endif %}.{% else %}Commentaire{% if payload.commentNumber %} #{{ payload.commentNumber }}{% endif %} {% if payload.done %}résolu{% else %}rouvert{% endif %}.{% endif %}

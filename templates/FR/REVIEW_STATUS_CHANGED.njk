@@ -1,3 +1,2 @@
-[{{ app }}] Statut de review modifie: {{ title }}
-{{ previousStatusLabel }} -> {{ nextStatusLabel }}
-{% if actor %}Modifiee par: {{ actor }}{% endif %}
+[{{ app }}] Statut de review modifié : {{ title }}
+{% if actor %}{{ actor }} a changé le statut de la review.{% else %}Le statut de la review a changé.{% endif %}

@@ -20,8 +20,8 @@ const statusLabels = {
   FR: {
     PENDING: "En attente",
     IN_REVIEW: "En review",
-    REVIEWED: "Reviewee",
-    ACKED: "Ackee",
+    REVIEWED: "Reviewée",
+    ACKED: "Ackée",
     CLOSED: "Done",
   },
   EN: {
@@ -79,10 +79,10 @@ function versionCounts(payload, locale) {
         }
       : {
           new: "nouveaux",
-          modified: "modifies",
-          logModified: "logs modifies",
-          rebased: "rebases",
-          dropped: "retires",
+          modified: "modifiés",
+          logModified: "logs modifiés",
+          rebased: "rebasés",
+          dropped: "retirés",
         };
   return [
     [names.new, payload.newCount],
@@ -94,6 +94,12 @@ function versionCounts(payload, locale) {
     .filter(([, count]) => typeof count === "number" && count > 0)
     .map(([name, count]) => `${count} ${name}`)
     .join(", ");
+}
+
+/** COMMIT_REVIEWED sends one string, lines joined; the test sample an array. */
+function commitTitles(value) {
+  const titles = Array.isArray(value) ? value : String(value ?? "").split("\n");
+  return titles.map((title) => String(title).trim()).filter(Boolean);
 }
 
 function eventView(event, options) {
@@ -118,8 +124,16 @@ function eventView(event, options) {
     hasUrl: !!url,
     hasGitwebUrl: !!gitwebUrl,
     showGitwebUrl: !!gitwebUrl && gitwebUrl !== url,
-    actor: asString(payload.actorNickname) ?? asString(payload.actorEmail),
+    actor:
+      asString(payload.actorName) ??
+      asString(payload.actorNickname) ??
+      asString(payload.actorEmail),
+    owner: asString(payload.ownerName) ?? asString(payload.ownerEmail),
     ownerEmail: asString(payload.ownerEmail),
+    description: asString(payload.description),
+    statusLabel: statusLabel(locale, payload.status),
+    reviewers: Array.isArray(payload.reviewers) ? payload.reviewers : [],
+    commitTitles: commitTitles(payload.commitTitles),
     message: asString(payload.message),
     commentExcerpt:
       asString(payload.commentExcerpt) ?? asString(payload.message),
@@ -207,7 +221,8 @@ async function loadTemplate(event, templatesDir) {
  *
  * Template convention: the first non-empty rendered line is the subject
  * (usually prefixed with [app]); the remaining non-empty lines form the
- * body. Returns {subject, heading, lines, view}.
+ * intro of the body; the email layout adds the event details and the review
+ * summary from the view. Returns {subject, heading, lines, view}.
  */
 export async function renderEmailNotification(event, options) {
   const view = eventView(event, options);

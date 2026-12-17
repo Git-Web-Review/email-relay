@@ -1,3 +1,2 @@
-[{{ app }}] Commit reviewe: {{ title }}
-{% if payload.commitTitles %}{{ payload.commitTitles }}{% endif %}
-{% if actor %}Reviewe par: {{ actor }}{% endif %}
+[{{ app }}] Commit reviewé : {{ title }}
+{% if actor %}{{ actor }} a reviewé{% else %}Reviewé{% endif %}{% if payload.commitCount %} : {{ payload.commitCount }} commit{% if payload.commitCount > 1 %}s{% endif %}{% endif %}.
