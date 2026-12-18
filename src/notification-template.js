@@ -59,6 +59,11 @@ function reviewUrl(payload, frontendUrl) {
       : url;
   }
 
+  const snippetId = asString(payload.snippetId);
+  if (snippetId) {
+    return `${frontendUrl}/snippet/${encodeURIComponent(snippetId)}`;
+  }
+
   return asString(payload.gitwebUrl);
 }
 
